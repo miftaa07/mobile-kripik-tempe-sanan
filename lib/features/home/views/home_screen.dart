@@ -9,6 +9,7 @@ import '../../toko/widgets/product_card.dart';
 import '../../toko/widgets/toko_card.dart';
 import '../models/home_store_highlight.dart';
 import '../viewmodels/home_view_model.dart';
+import '../../chatbot/views/chatbot_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final HomeViewModel? viewModel;
@@ -56,123 +57,147 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-            sliver: SliverToBoxAdapter(child: _buildHeader()),
+    return Stack(
+      children: [
+        SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                sliver: SliverToBoxAdapter(child: _buildHeader()),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                sliver: SliverToBoxAdapter(child: _buildSearch()),
+              ),
+              if (_viewModel.submittedQuery.isNotEmpty) ...[
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 22, 21, 24),
+                  sliver: SliverToBoxAdapter(child: _buildSearchResults()),
+                ),
+              ] else ...[
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 22, 21, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildAssistantCard(context),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 16, 0, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildSectionHeader('Produk Terbaru'),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 214,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < _viewModel.featuredProducts.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const SizedBox(width: 10),
+                          ProductCard(
+                            image: _viewModel.featuredProducts[index].image,
+                            name: _viewModel.featuredProducts[index].name,
+                            store: _viewModel.featuredProducts[index].store,
+                            variant: _viewModel.featuredProducts[index].variant,
+                            price: _viewModel.featuredProducts[index].price,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 12, 0, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildSectionHeader('Paket Hampers'),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 235,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < _viewModel.featuredHampers.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const SizedBox(width: 12),
+                          HampersCard(
+                            image: _viewModel.featuredHampers[index].image,
+                            name: _viewModel.featuredHampers[index].name,
+                            store: _viewModel.featuredHampers[index].store,
+                            description:
+                                _viewModel.featuredHampers[index].description,
+                            price: _viewModel.featuredHampers[index].price,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 11, 0, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildSectionHeader('Temukan Toko di Sanan'),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 263,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < _viewModel.featuredStores.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const SizedBox(width: 12),
+                          _buildFeaturedStoreCard(
+                            _viewModel.featuredStores[index],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 18, 21, 20),
+                  sliver: SliverToBoxAdapter(child: _buildKnowledgeCard()),
+                ),
+              ],
+            ],
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-            sliver: SliverToBoxAdapter(child: _buildSearch()),
+        ),
+        Positioned(
+          right: 20,
+          bottom: 20,
+          child: FloatingActionButton.extended(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const ChatbotScreen()),
+              );
+            },
+            backgroundColor: AppTheme.primary,
+            foregroundColor: Colors.white,
+            icon: const Icon(Icons.smart_toy_outlined),
+            label: const Text('Sanan AI'),
           ),
-          if (_viewModel.submittedQuery.isNotEmpty) ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(21, 22, 21, 24),
-              sliver: SliverToBoxAdapter(child: _buildSearchResults()),
-            ),
-          ] else ...[
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(21, 22, 21, 0),
-              sliver: SliverToBoxAdapter(child: _buildAssistantCard(context)),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(21, 16, 0, 0),
-              sliver: SliverToBoxAdapter(
-                child: _buildSectionHeader('Produk Terbaru'),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 214,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (
-                      var index = 0;
-                      index < _viewModel.featuredProducts.length;
-                      index++
-                    ) ...[
-                      if (index > 0) const SizedBox(width: 10),
-                      ProductCard(
-                        image: _viewModel.featuredProducts[index].image,
-                        name: _viewModel.featuredProducts[index].name,
-                        store: _viewModel.featuredProducts[index].store,
-                        variant: _viewModel.featuredProducts[index].variant,
-                        price: _viewModel.featuredProducts[index].price,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(21, 12, 0, 0),
-              sliver: SliverToBoxAdapter(
-                child: _buildSectionHeader('Paket Hampers'),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 235,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (
-                      var index = 0;
-                      index < _viewModel.featuredHampers.length;
-                      index++
-                    ) ...[
-                      if (index > 0) const SizedBox(width: 12),
-                      HampersCard(
-                        image: _viewModel.featuredHampers[index].image,
-                        name: _viewModel.featuredHampers[index].name,
-                        store: _viewModel.featuredHampers[index].store,
-                        description:
-                            _viewModel.featuredHampers[index].description,
-                        price: _viewModel.featuredHampers[index].price,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(21, 11, 0, 0),
-              sliver: SliverToBoxAdapter(
-                child: _buildSectionHeader('Temukan Toko di Sanan'),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 263,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    for (
-                      var index = 0;
-                      index < _viewModel.featuredStores.length;
-                      index++
-                    ) ...[
-                      if (index > 0) const SizedBox(width: 12),
-                      _buildFeaturedStoreCard(_viewModel.featuredStores[index]),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(21, 18, 21, 20),
-              sliver: SliverToBoxAdapter(child: _buildKnowledgeCard()),
-            ),
-          ],
-        ],
-      ),
+        ),
+      ],
     );
   }
 
