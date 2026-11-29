@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/network/api_exception.dart';
 import '../models/product.dart';
 
 class ProductRepository {
@@ -14,36 +16,53 @@ class ProductRepository {
   Future<List<Product>> getProducts() async {
     final url = Uri.parse('$baseUrl/api/products');
 
+    final http.Response response;
     try {
-      final response = await _client
-          .get(url)
-          .timeout(const Duration(seconds: 15));
-
-      if (response.statusCode != 200) {
-        throw Exception('Gagal mengambil produk: HTTP ${response.statusCode}');
-      }
-
-      final Map<String, dynamic> responseData = jsonDecode(response.body);
-
-      if (responseData['success'] != true) {
-        throw Exception(responseData['message'] ?? 'Gagal mengambil produk');
-      }
-
-      final List<dynamic> data = responseData['data'];
-
-      return data.map((item) {
-        final Map<String, dynamic> json = Map<String, dynamic>.from(item);
-
-        final String image = json['image']?.toString() ?? '';
-
-        if (image.startsWith('/uploads/')) {
-          json['image'] = '$baseUrl$image';
-        }
-
-        return Product.fromJson(json);
-      }).toList();
-    } catch (e) {
-      throw Exception('Terjadi kesalahan saat mengambil produk: $e');
+      response = await _client.get(url).timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const ApiException(
+        'Waktu tunggu katalog habis. Silakan coba lagi.',
+      );
+    } on http.ClientException {
+      throw const ApiException(
+        'Tidak dapat terhubung ke katalog. Periksa jaringan lalu coba lagi.',
+      );
     }
+
+    if (response.statusCode != 200) {
+      throw ApiException.forStatusCode(response.statusCode);
+    }
+
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw const ApiException('Data katalog tidak dapat dibaca.');
+    }
+
+    if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
+      throw const ApiException('Data katalog tidak dapat dimuat.');
+    }
+
+    final data = decoded['data'];
+    if (data is! List) {
+      throw const ApiException('Data katalog tidak valid.');
+    }
+
+    final products = <Product>[];
+    for (final item in data) {
+      if (item is! Map<String, dynamic>) {
+        throw const ApiException('Data katalog tidak valid.');
+      }
+
+      final json = Map<String, dynamic>.from(item);
+      final image = json['image']?.toString() ?? '';
+      if (image.startsWith('/uploads/')) {
+        json['image'] = '$baseUrl$image';
+      }
+      products.add(Product.fromJson(json));
+    }
+
+    return products;
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../models/chat_message.dart';
 import '../services/chatbot_service.dart';
 
@@ -33,6 +34,18 @@ class ChatbotViewModel extends ChangeNotifier {
 
     if (text.isEmpty || _isLoading) return;
 
+    if (text.length > ChatbotService.maxInputCharacters) {
+      _messages.add(
+        ChatMessage(
+          message: 'Pesan terlalu panjang. Maksimal 1000 karakter.',
+          isUser: false,
+          timestamp: DateTime.now(),
+        ),
+      );
+      notifyListeners();
+      return;
+    }
+
     _messages.add(
       ChatMessage(message: text, isUser: true, timestamp: DateTime.now()),
     );
@@ -46,17 +59,14 @@ class ChatbotViewModel extends ChangeNotifier {
       _messages.add(
         ChatMessage(message: reply, isUser: false, timestamp: DateTime.now()),
       );
-    } catch (e) {
+    } on ApiException catch (error) {
       _messages.add(
         ChatMessage(
-          message:
-              'Maaf, Sanan AI sedang mengalami kendala. Silakan coba lagi.',
+          message: error.message,
           isUser: false,
           timestamp: DateTime.now(),
         ),
       );
-
-      debugPrint('Chatbot error: $e');
     } finally {
       _isLoading = false;
       notifyListeners();

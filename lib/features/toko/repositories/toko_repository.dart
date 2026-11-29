@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/network/api_exception.dart';
 import '../models/hampers_item.dart';
 import '../models/toko.dart';
 
@@ -15,30 +17,50 @@ class TokoRepository {
   Future<List<Toko>> getTokos() async {
     final url = Uri.parse('$baseUrl/api/stores');
 
+    final http.Response response;
     try {
-      final response = await _client
-          .get(url)
-          .timeout(const Duration(seconds: 15));
-
-      if (response.statusCode != 200) {
-        throw Exception('Gagal mengambil toko: HTTP ${response.statusCode}');
-      }
-
-      final Map<String, dynamic> responseData = jsonDecode(response.body);
-
-      if (responseData['success'] != true) {
-        throw Exception(responseData['message'] ?? 'Gagal mengambil toko');
-      }
-
-      final List<dynamic> data = responseData['data'];
-
-      return data
-          .map((item) => Toko.fromJson(item))
-          .where((toko) => toko.status.toLowerCase() == 'aktif')
-          .toList();
-    } catch (e) {
-      throw Exception('Terjadi kesalahan saat mengambil toko: $e');
+      response = await _client.get(url).timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const ApiException('Waktu tunggu daftar toko habis. Coba lagi.');
+    } on http.ClientException {
+      throw const ApiException(
+        'Tidak dapat terhubung ke daftar toko. Periksa jaringan lalu coba lagi.',
+      );
     }
+
+    if (response.statusCode != 200) {
+      throw ApiException.forStatusCode(response.statusCode);
+    }
+
+    final dynamic decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw const ApiException('Data toko tidak dapat dibaca.');
+    }
+
+    if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
+      throw const ApiException('Data toko tidak dapat dimuat.');
+    }
+
+    final data = decoded['data'];
+    if (data is! List) {
+      throw const ApiException('Data toko tidak valid.');
+    }
+
+    final tokos = <Toko>[];
+    for (final item in data) {
+      if (item is! Map<String, dynamic>) {
+        throw const ApiException('Data toko tidak valid.');
+      }
+
+      final toko = Toko.fromJson(item);
+      if (toko.status.toLowerCase() == 'aktif') {
+        tokos.add(toko);
+      }
+    }
+
+    return tokos;
   }
 
   List<HampersItem> getHampers(String storeName) {
