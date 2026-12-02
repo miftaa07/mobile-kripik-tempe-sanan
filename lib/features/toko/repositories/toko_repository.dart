@@ -8,7 +8,7 @@ import '../models/hampers_item.dart';
 import '../models/toko.dart';
 
 class TokoRepository {
-  static const String baseUrl = 'http://10.0.2.2:5000';
+  static const String baseUrl = 'https://pbl-kampung-sanan-tempe-be-production.up.railway.app';
 
   final http.Client _client;
 
