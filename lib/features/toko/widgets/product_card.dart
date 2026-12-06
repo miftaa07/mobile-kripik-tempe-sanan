@@ -127,31 +127,48 @@ class ProductCard extends StatelessWidget {
 
   Widget _buildImage() {
     if (image.isEmpty) {
-      return Container(
-        color: const Color(0xFFF3EFEB),
-        alignment: Alignment.center,
-        child: const Icon(
-          Icons.image_outlined,
-          size: 29,
-          color: Color(0xFFB8AEA6),
-        ),
+      return _imagePlaceholder();
+    }
+
+    final isNetworkImage =
+        image.startsWith('http://') || image.startsWith('https://');
+
+    if (isNetworkImage) {
+      return Image.network(
+        image,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return _imagePlaceholder();
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return _imagePlaceholder();
+        },
       );
     }
 
     return Image.asset(
       image,
+      width: double.infinity,
+      height: double.infinity,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
-        return Container(
-          color: const Color(0xFFF3EFEB),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.image_outlined,
-            size: 29,
-            color: Color(0xFFB8AEA6),
-          ),
-        );
+        return _imagePlaceholder();
       },
+    );
+  }
+
+  Widget _imagePlaceholder() {
+    return Container(
+      color: const Color(0xFFF3EFEB),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.image_outlined,
+        size: 29,
+        color: Color(0xFFB8AEA6),
+      ),
     );
   }
 }

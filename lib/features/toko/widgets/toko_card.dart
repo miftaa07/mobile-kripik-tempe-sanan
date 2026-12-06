@@ -16,6 +16,45 @@ class TokoCard extends StatelessWidget {
     required this.onTap,
   });
 
+  Widget _imagePlaceholder() {
+    return Container(
+      color: const Color(0xFFF3EEE9),
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.storefront_outlined,
+        color: Color(0xFFB7ADA5),
+        size: 35,
+      ),
+    );
+  }
+
+  Widget _buildStoreImage() {
+    if (image.isEmpty) {
+      return _imagePlaceholder();
+    }
+
+    final isNetworkImage =
+        image.startsWith('http://') || image.startsWith('https://');
+
+    if (isNetworkImage) {
+      return Image.network(
+        image,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, _, _) => _imagePlaceholder(),
+      );
+    }
+
+    return Image.asset(
+      image,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, _, _) => _imagePlaceholder(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -43,29 +82,7 @@ class TokoCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 child: AspectRatio(
                   aspectRatio: 1.55,
-                  child: image.isEmpty
-                      ? Container(
-                          color: const Color(0xFFF3EEE9),
-                          child: const Icon(
-                            Icons.storefront_outlined,
-                            color: Color(0xFFB7ADA5),
-                            size: 35,
-                          ),
-                        )
-                      : Image.asset(
-                          image,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) {
-                            return Container(
-                              color: const Color(0xFFF3EEE9),
-                              child: const Icon(
-                                Icons.storefront_outlined,
-                                color: Color(0xFFB7ADA5),
-                                size: 35,
-                              ),
-                            );
-                          },
-                        ),
+                  child: _buildStoreImage(),
                 ),
               ),
               const SizedBox(height: 7),

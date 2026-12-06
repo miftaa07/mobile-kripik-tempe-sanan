@@ -13,22 +13,55 @@ class HomeViewModel extends ChangeNotifier {
 
   String _submittedQuery = '';
 
+  List<Product> _featuredProducts = [];
+  List<HomeStoreHighlight> _featuredStores = [];
+  final List<HampersItem> _featuredHampers = [];
+  bool _isLoading = false;
+  String? _errorMessage;
+
   String get submittedQuery => _submittedQuery;
-  List<Product> get featuredProducts => _repository.getFeaturedProducts();
-  List<HampersItem> get featuredHampers => _repository.getFeaturedHampers();
-  List<HomeStoreHighlight> get featuredStores =>
-      _repository.getFeaturedStores();
+  List<Product> get featuredProducts => _featuredProducts;
+  List<HomeStoreHighlight> get featuredStores => _featuredStores;
+  List<HampersItem> get featuredHampers => _featuredHampers;
+
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+
+  Future<void> loadHomeData() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final results = await Future.wait([
+        _repository.getFeaturedProducts(),
+        _repository.getFeaturedStores(),
+      ]);
+
+      _featuredProducts = results[0] as List<Product>;
+      _featuredStores = results[1] as List<HomeStoreHighlight>;
+    } catch (e) {
+      _errorMessage = e.toString();
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
 
   List<HomeSearchItem> get searchResults {
     final query = _submittedQuery.trim().toLowerCase();
+
     if (query.isEmpty) return const [];
 
-    return _repository.getSearchItems().where((item) {
-      return '${item.title} ${item.subtitle} ${item.category} '
-              '${item.price ?? ''} Keripik Tempe'
-          .toLowerCase()
-          .contains(query);
-    }).toList();
+    return _repository
+        .getSearchItems(products: _featuredProducts, stores: _featuredStores)
+        .where((item) {
+          return '${item.title} ${item.subtitle} '
+                  '${item.category} ${item.price ?? ''} Keripik Tempe'
+              .toLowerCase()
+              .contains(query);
+        })
+        .toList();
   }
 
   void submitSearch(String value) {
@@ -38,6 +71,7 @@ class HomeViewModel extends ChangeNotifier {
 
   void clearSubmittedSearch() {
     if (_submittedQuery.isEmpty) return;
+
     _submittedQuery = '';
     notifyListeners();
   }

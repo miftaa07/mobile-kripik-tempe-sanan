@@ -10,6 +10,7 @@ import '../../toko/widgets/toko_card.dart';
 import '../models/home_store_highlight.dart';
 import '../viewmodels/home_view_model.dart';
 import '../../chatbot/views/chatbot_screen.dart';
+import '../../pengetahuan/views/pengetahuan_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final HomeViewModel? viewModel;
@@ -36,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
           (widget.dependencies ?? AppDependencies.instance).homeRepository,
         );
     _viewModel.addListener(_onViewModelChanged);
+    _viewModel.loadHomeData();
   }
 
   void _onViewModelChanged() {
@@ -83,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: _buildAssistantCard(context),
                   ),
                 ),
+
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(21, 16, 0, 0),
                   sliver: SliverToBoxAdapter(
@@ -114,38 +117,43 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(21, 12, 0, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: _buildSectionHeader('Paket Hampers'),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 235,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        for (
-                          var index = 0;
-                          index < _viewModel.featuredHampers.length;
-                          index++
-                        ) ...[
-                          if (index > 0) const SizedBox(width: 12),
-                          HampersCard(
-                            image: _viewModel.featuredHampers[index].image,
-                            name: _viewModel.featuredHampers[index].name,
-                            store: _viewModel.featuredHampers[index].store,
-                            description:
-                                _viewModel.featuredHampers[index].description,
-                            price: _viewModel.featuredHampers[index].price,
-                          ),
-                        ],
-                      ],
+
+                // Paket Hampers hanya ditampilkan jika ada data.
+                if (_viewModel.featuredHampers.isNotEmpty) ...[
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(21, 12, 0, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: _buildSectionHeader('Paket Hampers'),
                     ),
                   ),
-                ),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 235,
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < _viewModel.featuredHampers.length;
+                            index++
+                          ) ...[
+                            if (index > 0) const SizedBox(width: 12),
+                            HampersCard(
+                              image: _viewModel.featuredHampers[index].image,
+                              name: _viewModel.featuredHampers[index].name,
+                              store: _viewModel.featuredHampers[index].store,
+                              description:
+                                  _viewModel.featuredHampers[index].description,
+                              price: _viewModel.featuredHampers[index].price,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(21, 11, 0, 0),
                   sliver: SliverToBoxAdapter(
@@ -173,6 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(21, 18, 21, 20),
                   sliver: SliverToBoxAdapter(child: _buildKnowledgeCard()),
@@ -601,7 +610,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.fromLTRB(17, 15, 10, 12),
         child: Row(
           children: [
-            const Expanded(
+            Expanded(
               flex: 5,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,7 +637,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   Spacer(),
-                  _MoreButton(),
+                  _MoreButton(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PengetahuanScreen(
+                            dependencies: widget.dependencies,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -653,22 +672,28 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _MoreButton extends StatelessWidget {
-  const _MoreButton();
+  final VoidCallback onTap;
+
+  const _MoreButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(18),
-      ),
-      child: const Text(
-        'Selengkapnya ›',
-        style: TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
-          color: AppTheme.primary,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: const Text(
+            'Selengkapnya ›',
+            style: TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.primary,
+            ),
+          ),
         ),
       ),
     );

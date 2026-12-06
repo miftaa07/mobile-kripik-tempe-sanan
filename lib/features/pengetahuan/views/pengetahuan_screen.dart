@@ -27,38 +27,42 @@ class PengetahuanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final articles = viewModel.articles;
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: _buildHeader(context)),
-          SliverToBoxAdapter(child: _buildAboutSanan()),
-          SliverToBoxAdapter(child: _buildStats()),
-          SliverToBoxAdapter(child: _buildExploreHeading()),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-            sliver: SliverList.separated(
-              itemCount: articles.length,
-              itemBuilder: (context, index) {
-                final article = articles[index];
-                return _ExploreCard(
-                  article: article,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => KnowledgeDetailScreen(
-                        article: article,
-                        onNavigateTab: onNavigateTab,
+
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: _buildHeader(context)),
+            SliverToBoxAdapter(child: _buildAboutSanan()),
+            SliverToBoxAdapter(child: _buildStats()),
+            SliverToBoxAdapter(child: _buildExploreHeading()),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              sliver: SliverList.separated(
+                itemCount: articles.length,
+                itemBuilder: (context, index) {
+                  final article = articles[index];
+                  return _ExploreCard(
+                    article: article,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => KnowledgeDetailScreen(
+                          article: article,
+                          onNavigateTab: onNavigateTab,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  );
+                },
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+              ),
             ),
-          ),
-          SliverToBoxAdapter(child: _buildTourismCard()),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-        ],
+            SliverToBoxAdapter(child: _buildTourismCard()),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          ],
+        ),
       ),
     );
   }

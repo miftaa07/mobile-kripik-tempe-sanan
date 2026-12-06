@@ -11,13 +11,18 @@ import 'package:kampung_keripik_tempe/features/home/viewmodels/home_view_model.d
 import 'package:kampung_keripik_tempe/features/lokasi/repositories/location_repository.dart';
 import 'package:kampung_keripik_tempe/features/pengetahuan/repositories/knowledge_repository.dart';
 import 'package:kampung_keripik_tempe/features/toko/data_sources/product_local_data_source.dart';
-import 'package:kampung_keripik_tempe/features/toko/repositories/toko_repository.dart';
 import 'package:kampung_keripik_tempe/features/toko/viewmodels/toko_view_model.dart';
+import 'package:kampung_keripik_tempe/features/toko/repositories/product_repository.dart';
+import 'package:kampung_keripik_tempe/features/toko/repositories/toko_repository.dart';
 
 void main() {
   test('home view model searches the local repository', () {
-    final viewModel = HomeViewModel(const HomeRepository());
-
+    final viewModel = HomeViewModel(
+      HomeRepository(
+        productRepository: ProductRepository(),
+        tokoRepository: TokoRepository(),
+      ),
+    );
     viewModel.submitSearch('bbq');
 
     expect(viewModel.searchResults, hasLength(1));

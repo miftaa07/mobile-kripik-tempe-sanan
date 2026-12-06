@@ -32,14 +32,20 @@ class AppDependencies {
 
   static AppDependencies _createDefault() {
     final linkLauncher = ExternalLinkLauncher();
+
     final productRepository = ProductRepository();
     final tokoRepository = TokoRepository();
+
+    final homeRepository = HomeRepository(
+      productRepository: productRepository,
+      tokoRepository: tokoRepository,
+    );
 
     return AppDependencies(
       externalLinkLauncher: linkLauncher,
       productRepository: productRepository,
       tokoRepository: tokoRepository,
-      homeRepository: const HomeRepository(),
+      homeRepository: homeRepository,
       knowledgeRepository: const KnowledgeRepository(),
       locationRepository: const LocationRepository(),
       recommendationRepository: RecommendationRepository(
