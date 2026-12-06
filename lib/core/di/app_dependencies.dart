@@ -6,6 +6,7 @@ import '../../features/lokasi/repositories/location_repository.dart';
 import '../../features/pengetahuan/repositories/knowledge_repository.dart';
 
 import '../../features/toko/data_sources/product_local_data_source.dart';
+import '../../features/toko/repositories/hampers_repository.dart';
 import '../../features/toko/repositories/product_repository.dart';
 import '../../features/toko/repositories/toko_repository.dart';
 
@@ -35,10 +36,12 @@ class AppDependencies {
 
     final productRepository = ProductRepository();
     final tokoRepository = TokoRepository();
+    final hampersRepository = HampersRepository();
 
     final homeRepository = HomeRepository(
       productRepository: productRepository,
       tokoRepository: tokoRepository,
+      hampersRepository: hampersRepository,
     );
 
     return AppDependencies(

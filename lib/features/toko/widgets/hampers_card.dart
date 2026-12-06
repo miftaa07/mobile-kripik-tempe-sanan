@@ -51,10 +51,14 @@ class HampersCard extends StatelessWidget {
                             size: 35,
                           ),
                         )
-                      : Image.asset(
-                          image,
+                      : Image(
+                          image:
+                              image.startsWith('http://') ||
+                                  image.startsWith('https://')
+                              ? NetworkImage(image)
+                              : AssetImage(image) as ImageProvider,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) {
+                          errorBuilder: (context, error, stackTrace) {
                             return Container(
                               color: const Color(0xFFF3EEE9),
                               child: const Icon(

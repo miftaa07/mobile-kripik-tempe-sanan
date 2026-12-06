@@ -2,16 +2,19 @@ import '../models/home_search_item.dart';
 import '../models/home_store_highlight.dart';
 import '../../toko/models/hampers_item.dart';
 import '../../toko/models/product.dart';
+import '../../toko/repositories/hampers_repository.dart';
 import '../../toko/repositories/product_repository.dart';
 import '../../toko/repositories/toko_repository.dart';
 
 class HomeRepository {
   final ProductRepository productRepository;
   final TokoRepository tokoRepository;
+  final HampersRepository hampersRepository;
 
   const HomeRepository({
     required this.productRepository,
     required this.tokoRepository,
+    required this.hampersRepository,
   });
 
   Future<List<Product>> getFeaturedProducts() async {
@@ -35,7 +38,9 @@ class HomeRepository {
     }).toList();
   }
 
-  List<HampersItem> getFeaturedHampers() => const [];
+  Future<List<HampersItem>> getFeaturedHampers() {
+    return hampersRepository.getHampers();
+  }
 
   List<HomeSearchItem> getSearchItems({
     List<Product> products = const [],

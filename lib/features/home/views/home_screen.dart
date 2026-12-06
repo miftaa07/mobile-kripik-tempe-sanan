@@ -118,41 +118,38 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
 
-                // Paket Hampers hanya ditampilkan jika ada data.
-                if (_viewModel.featuredHampers.isNotEmpty) ...[
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(21, 12, 0, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: _buildSectionHeader('Paket Hampers'),
-                    ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(21, 12, 0, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: _buildSectionHeader('Paket Hampers'),
                   ),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 235,
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          for (
-                            var index = 0;
-                            index < _viewModel.featuredHampers.length;
-                            index++
-                          ) ...[
-                            if (index > 0) const SizedBox(width: 12),
-                            HampersCard(
-                              image: _viewModel.featuredHampers[index].image,
-                              name: _viewModel.featuredHampers[index].name,
-                              store: _viewModel.featuredHampers[index].store,
-                              description:
-                                  _viewModel.featuredHampers[index].description,
-                              price: _viewModel.featuredHampers[index].price,
-                            ),
-                          ],
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 270,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(21, 12, 21, 0),
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < _viewModel.featuredHampers.length;
+                          index++
+                        ) ...[
+                          if (index > 0) const SizedBox(width: 12),
+                          HampersCard(
+                            image: _viewModel.featuredHampers[index].image,
+                            name: _viewModel.featuredHampers[index].name,
+                            store: _viewModel.featuredHampers[index].store,
+                            description:
+                                _viewModel.featuredHampers[index].description,
+                            price: _viewModel.featuredHampers[index].price,
+                          ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
-                ],
+                ),
 
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(21, 11, 0, 0),

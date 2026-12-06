@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-
+import 'package:kampung_keripik_tempe/features/toko/repositories/hampers_repository.dart';
 import 'package:kampung_keripik_tempe/features/bantu_memilih/models/product_preferences.dart';
 import 'package:kampung_keripik_tempe/features/bantu_memilih/repositories/recommendation_repository.dart';
 import 'package:kampung_keripik_tempe/features/home/repositories/home_repository.dart';
@@ -21,8 +21,10 @@ void main() {
       HomeRepository(
         productRepository: ProductRepository(),
         tokoRepository: TokoRepository(),
+        hampersRepository: HampersRepository(),
       ),
     );
+
     viewModel.submitSearch('bbq');
 
     expect(viewModel.searchResults, hasLength(1));

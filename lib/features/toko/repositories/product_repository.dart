@@ -7,7 +7,8 @@ import '../../../core/network/api_exception.dart';
 import '../models/product.dart';
 
 class ProductRepository {
-  static const String baseUrl = 'https://pbl-kampung-sanan-tempe-be-production.up.railway.app';
+  static const String baseUrl =
+      'https://pbl-kampung-sanan-tempe-be-production.up.railway.app';
 
   final http.Client _client;
 

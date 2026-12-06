@@ -15,7 +15,8 @@ class HomeViewModel extends ChangeNotifier {
 
   List<Product> _featuredProducts = [];
   List<HomeStoreHighlight> _featuredStores = [];
-  final List<HampersItem> _featuredHampers = [];
+  List<HampersItem> _featuredHampers = [];
+
   bool _isLoading = false;
   String? _errorMessage;
 
@@ -36,10 +37,12 @@ class HomeViewModel extends ChangeNotifier {
       final results = await Future.wait([
         _repository.getFeaturedProducts(),
         _repository.getFeaturedStores(),
+        _repository.getFeaturedHampers(),
       ]);
 
       _featuredProducts = results[0] as List<Product>;
       _featuredStores = results[1] as List<HomeStoreHighlight>;
+      _featuredHampers = results[2] as List<HampersItem>;
     } catch (e) {
       _errorMessage = e.toString();
     } finally {
