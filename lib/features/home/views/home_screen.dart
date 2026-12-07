@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/di/app_dependencies.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../bantu_memilih/views/bantu_memilih_screen.dart';
 import '../../toko/models/hampers_item.dart';
 import '../../toko/views/toko_detail_screen.dart';
 import '../../toko/views/toko_screen.dart';
@@ -177,9 +176,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       onSeeAll: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => TokoScreen(
-                              dependencies: widget.dependencies,
-                            ),
+                            builder: (_) =>
+                                TokoScreen(dependencies: widget.dependencies),
                           ),
                         );
                       },
@@ -214,51 +212,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ],
-          ),
-        ),
-        Positioned(
-          right: 20,
-          bottom: 20,
-          child: Material(
-            color: const Color(0xFFF7E5DA),
-            elevation: 4,
-            borderRadius: BorderRadius.circular(26),
-            shadowColor: const Color(0x332D241F),
-            child: InkWell(
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ChatbotScreen(),
-                  ),
-                );
-              },
-              borderRadius: BorderRadius.circular(26),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 15,
-                  vertical: 11,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome_rounded,
-                      size: 19,
-                      color: Color(0xFFB96B48),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Sanan AI',
-                      style: TextStyle(
-                        color: Color(0xFFB96B48),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
         ),
       ],
@@ -616,7 +569,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     border: Border.all(color: const Color(0xFFE7D6C6)),
                   ),
                   child: const Text(
-                    '✦  Asisten Cerdas Sanan',
+                    '✦  Asisten Sanan AI',
                     style: TextStyle(
                       fontSize: 9.5,
                       fontWeight: FontWeight.w500,
@@ -626,7 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Bingung pilih toko?',
+                  'Butuh rekomendasi?',
                   style: TextStyle(
                     fontFamily: 'serif',
                     fontSize: 19,
@@ -636,9 +589,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Temukan toko atau produk keripik\n'
-                  'tempe yang sesuai dengan\n'
-                  'kebutuhanmu.',
+                  'Tanya Sanan AI tentang toko,\n'
+                  'produk, dan oleh-oleh khas\n'
+                  'Kampung Sanan.',
                   style: TextStyle(
                     fontSize: 11,
                     height: 1.5,
@@ -650,12 +603,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 33,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.push(
-                        context,
+                      Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => BantuMemilihScreen(
-                            dependencies: widget.dependencies,
-                          ),
+                          builder: (_) => const ChatbotScreen(),
                         ),
                       );
                     },
@@ -669,7 +619,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     child: const Text(
-                      '✦ Bantu Saya Memilih',
+                      '✦ Chat Sanan AI',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,

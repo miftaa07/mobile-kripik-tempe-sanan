@@ -4,13 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kampung_keripik_tempe/features/toko/repositories/hampers_repository.dart';
-import 'package:kampung_keripik_tempe/features/bantu_memilih/models/product_preferences.dart';
-import 'package:kampung_keripik_tempe/features/bantu_memilih/repositories/recommendation_repository.dart';
 import 'package:kampung_keripik_tempe/features/home/repositories/home_repository.dart';
 import 'package:kampung_keripik_tempe/features/home/viewmodels/home_view_model.dart';
 import 'package:kampung_keripik_tempe/features/lokasi/repositories/location_repository.dart';
 import 'package:kampung_keripik_tempe/features/pengetahuan/repositories/knowledge_repository.dart';
-import 'package:kampung_keripik_tempe/features/toko/data_sources/product_local_data_source.dart';
 import 'package:kampung_keripik_tempe/features/toko/viewmodels/toko_view_model.dart';
 import 'package:kampung_keripik_tempe/features/toko/repositories/product_repository.dart';
 import 'package:kampung_keripik_tempe/features/toko/repositories/toko_repository.dart';
@@ -96,26 +93,5 @@ void main() {
     expect(knowledge, hasLength(4));
     expect(guide.transportOptions, hasLength(3));
     expect(guide.address, contains('Kota Malang'));
-  });
-
-  test('recommendation repository returns ranked matching products', () {
-    final repository = RecommendationRepository(const ProductLocalDataSource());
-
-    final recommendations = repository.getRecommendations(
-      const ProductPreferences(
-        budget: 'Rp10.000 - Rp20.000',
-        flavors: {'Original'},
-        size: 'Sedang',
-        purpose: 'Cemilan sendiri',
-      ),
-    );
-
-    expect(recommendations, hasLength(3));
-    expect(recommendations.first.reasons, isNotEmpty);
-
-    expect(
-      recommendations[0].score,
-      greaterThanOrEqualTo(recommendations[1].score),
-    );
   });
 }

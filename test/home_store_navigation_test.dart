@@ -8,13 +8,12 @@ import 'package:http/testing.dart';
 import 'package:kampung_keripik_tempe/core/di/app_dependencies.dart';
 import 'package:kampung_keripik_tempe/features/home/repositories/home_repository.dart';
 import 'package:kampung_keripik_tempe/features/home/views/home_screen.dart';
+import 'package:kampung_keripik_tempe/features/chatbot/views/chatbot_screen.dart';
 import 'package:kampung_keripik_tempe/features/lokasi/repositories/location_repository.dart';
 import 'package:kampung_keripik_tempe/features/pengetahuan/repositories/knowledge_repository.dart';
-import 'package:kampung_keripik_tempe/features/toko/data_sources/product_local_data_source.dart';
 import 'package:kampung_keripik_tempe/features/toko/repositories/hampers_repository.dart';
 import 'package:kampung_keripik_tempe/features/toko/repositories/product_repository.dart';
 import 'package:kampung_keripik_tempe/features/toko/repositories/toko_repository.dart';
-import 'package:kampung_keripik_tempe/features/bantu_memilih/repositories/recommendation_repository.dart';
 
 void main() {
   for (final itemName in ['Produk Uji', 'Hampers Uji']) {
@@ -94,9 +93,6 @@ void main() {
         ),
         knowledgeRepository: const KnowledgeRepository(),
         locationRepository: const LocationRepository(),
-        recommendationRepository: RecommendationRepository(
-          const ProductLocalDataSource(),
-        ),
       );
 
       await tester.pumpWidget(
@@ -105,6 +101,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+      if (itemName == 'Produk Uji') {
+        await tester.tap(find.text('✦ Chat Sanan AI'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ChatbotScreen), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+      }
 
       await tester.scrollUntilVisible(
         find.text(itemName),

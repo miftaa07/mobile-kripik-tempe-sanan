@@ -30,8 +30,6 @@ void main() {
       homeRepository: AppDependencies.instance.homeRepository,
       knowledgeRepository: AppDependencies.instance.knowledgeRepository,
       locationRepository: AppDependencies.instance.locationRepository,
-      recommendationRepository:
-          AppDependencies.instance.recommendationRepository,
     );
 
     await tester.pumpWidget(

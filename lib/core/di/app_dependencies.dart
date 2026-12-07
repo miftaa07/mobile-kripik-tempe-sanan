@@ -1,11 +1,9 @@
 import '../utils/external_link_launcher.dart';
 
-import '../../features/bantu_memilih/repositories/recommendation_repository.dart';
 import '../../features/home/repositories/home_repository.dart';
 import '../../features/lokasi/repositories/location_repository.dart';
 import '../../features/pengetahuan/repositories/knowledge_repository.dart';
 
-import '../../features/toko/data_sources/product_local_data_source.dart';
 import '../../features/toko/repositories/hampers_repository.dart';
 import '../../features/toko/repositories/product_repository.dart';
 import '../../features/toko/repositories/toko_repository.dart';
@@ -18,7 +16,6 @@ class AppDependencies {
     required this.homeRepository,
     required this.knowledgeRepository,
     required this.locationRepository,
-    required this.recommendationRepository,
   });
 
   static final AppDependencies instance = _createDefault();
@@ -29,7 +26,6 @@ class AppDependencies {
   final HomeRepository homeRepository;
   final KnowledgeRepository knowledgeRepository;
   final LocationRepository locationRepository;
-  final RecommendationRepository recommendationRepository;
 
   static AppDependencies _createDefault() {
     final linkLauncher = ExternalLinkLauncher();
@@ -51,9 +47,6 @@ class AppDependencies {
       homeRepository: homeRepository,
       knowledgeRepository: const KnowledgeRepository(),
       locationRepository: const LocationRepository(),
-      recommendationRepository: RecommendationRepository(
-        const ProductLocalDataSource(),
-      ),
     );
   }
 }

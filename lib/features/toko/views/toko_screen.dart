@@ -76,7 +76,6 @@ class _TokoScreenState extends State<TokoScreen> {
           children: [
             _buildHeader(),
             _buildSearchField(),
-            _buildCategoryFilters(),
             const SizedBox(height: 16),
             Expanded(child: _buildStoreContent(toko)),
           ],
@@ -224,41 +223,6 @@ class _TokoScreenState extends State<TokoScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildCategoryFilters() {
-    return SizedBox(
-      height: 58,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(27, 14, 20, 4),
-        scrollDirection: Axis.horizontal,
-        itemCount: TokoViewModel.categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final item = TokoViewModel.categories[index];
-          final terpilih = item == _viewModel.activeCategory;
-
-          return ChoiceChip(
-            label: Text(item),
-            selected: terpilih,
-            showCheckmark: false,
-            onSelected: (_) {
-              _viewModel.selectCategory(item);
-            },
-            labelStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: terpilih ? Colors.white : AppTheme.textDark,
-            ),
-            backgroundColor: Colors.white,
-            selectedColor: AppTheme.primary,
-            side: BorderSide(
-              color: terpilih ? AppTheme.primary : const Color(0xFFE8D8CC),
-            ),
-          );
-        },
       ),
     );
   }
