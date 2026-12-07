@@ -6,9 +6,14 @@ import 'package:http/http.dart' as http;
 import '../../../core/network/api_exception.dart';
 
 class ChatbotService {
-  // Alamat FastAPI dari Android Emulator
-  static const String baseUrl = 'http://10.0.2.2:8000';
+  // Alamat FastAPI di Railway (Production)
+  static const String baseUrl =
+      'https://'
+      'pbl-kampung-sanan-tempe-aichatbot-production'
+      '.up.railway.app';
+
   static const int maxInputCharacters = 1000;
+
   static const int maxReplyCharacters = 4000;
 
   final http.Client _client;
