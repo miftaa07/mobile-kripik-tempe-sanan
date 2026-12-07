@@ -287,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
         textInputAction: TextInputAction.search,
         onSubmitted: _submitSearch,
         onChanged: (value) {
-          _viewModel.clearSubmittedSearch();
+          _viewModel.submitSearch(value);
         },
         decoration: InputDecoration(
           border: InputBorder.none,
@@ -366,8 +366,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         SizedBox(
                           width: double.infinity,
                           height: constraints.maxWidth * 0.8,
-                          child: Image.asset(
-                            item.image,
+                          child: Image(
+                            image:
+                                item.image.startsWith('http://') ||
+                                    item.image.startsWith('https://')
+                                ? NetworkImage(item.image)
+                                : AssetImage(item.image) as ImageProvider,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) {
                               return Container(
