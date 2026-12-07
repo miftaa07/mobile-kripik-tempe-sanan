@@ -1,4 +1,5 @@
 class HomeStoreHighlight {
+  final int id;
   final String name;
   final String image;
   final String address;
@@ -8,6 +9,7 @@ class HomeStoreHighlight {
   final String detailDescription;
 
   const HomeStoreHighlight({
+    this.id = 0,
     required this.name,
     required this.image,
     required this.address,

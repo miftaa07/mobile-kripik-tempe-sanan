@@ -27,6 +27,7 @@ class HomeRepository {
 
     return tokos.map((toko) {
       return HomeStoreHighlight(
+        id: toko.id,
         name: toko.nama,
         image: toko.gambar,
         address: toko.alamat,

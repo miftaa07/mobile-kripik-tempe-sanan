@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../core/di/app_dependencies.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../bantu_memilih/views/bantu_memilih_screen.dart';
+import '../../toko/models/hampers_item.dart';
 import '../../toko/views/toko_detail_screen.dart';
+import '../../toko/views/toko_screen.dart';
 import '../../toko/widgets/hampers_card.dart';
 import '../../toko/widgets/product_card.dart';
 import '../../toko/widgets/toko_card.dart';
@@ -105,12 +107,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           index++
                         ) ...[
                           if (index > 0) const SizedBox(width: 10),
-                          ProductCard(
-                            image: _viewModel.featuredProducts[index].image,
-                            name: _viewModel.featuredProducts[index].name,
-                            store: _viewModel.featuredProducts[index].store,
-                            variant: _viewModel.featuredProducts[index].variant,
-                            price: _viewModel.featuredProducts[index].price,
+                          GestureDetector(
+                            onTap: () {
+                              final product =
+                                  _viewModel.featuredProducts[index];
+                              _openStoreByName(
+                                product.store,
+                                storeId: product.storeId,
+                              );
+                            },
+                            child: ProductCard(
+                              image: _viewModel.featuredProducts[index].image,
+                              name: _viewModel.featuredProducts[index].name,
+                              store: _viewModel.featuredProducts[index].store,
+                              variant:
+                                  _viewModel.featuredProducts[index].variant,
+                              price: _viewModel.featuredProducts[index].price,
+                            ),
                           ),
                         ],
                       ],
@@ -137,13 +150,18 @@ class _HomeScreenState extends State<HomeScreen> {
                           index++
                         ) ...[
                           if (index > 0) const SizedBox(width: 12),
-                          HampersCard(
-                            image: _viewModel.featuredHampers[index].image,
-                            name: _viewModel.featuredHampers[index].name,
-                            store: _viewModel.featuredHampers[index].store,
-                            description:
-                                _viewModel.featuredHampers[index].description,
-                            price: _viewModel.featuredHampers[index].price,
+                          GestureDetector(
+                            onTap: () => _openHampersStore(
+                              _viewModel.featuredHampers[index],
+                            ),
+                            child: HampersCard(
+                              image: _viewModel.featuredHampers[index].image,
+                              name: _viewModel.featuredHampers[index].name,
+                              store: _viewModel.featuredHampers[index].store,
+                              description:
+                                  _viewModel.featuredHampers[index].description,
+                              price: _viewModel.featuredHampers[index].price,
+                            ),
                           ),
                         ],
                       ],
@@ -154,7 +172,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(21, 11, 0, 0),
                   sliver: SliverToBoxAdapter(
-                    child: _buildSectionHeader('Temukan Toko di Sanan'),
+                    child: _buildSectionHeader(
+                      'Temukan Toko di Sanan',
+                      onSeeAll: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => TokoScreen(
+                              dependencies: widget.dependencies,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -190,17 +219,46 @@ class _HomeScreenState extends State<HomeScreen> {
         Positioned(
           right: 20,
           bottom: 20,
-          child: FloatingActionButton.extended(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const ChatbotScreen()),
-              );
-            },
-            backgroundColor: AppTheme.primary,
-            foregroundColor: Colors.white,
-            icon: const Icon(Icons.smart_toy_outlined),
-            label: const Text('Sanan AI'),
+          child: Material(
+            color: const Color(0xFFF7E5DA),
+            elevation: 4,
+            borderRadius: BorderRadius.circular(26),
+            shadowColor: const Color(0x332D241F),
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ChatbotScreen(),
+                  ),
+                );
+              },
+              borderRadius: BorderRadius.circular(26),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 11,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 19,
+                      color: Color(0xFFB96B48),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Sanan AI',
+                      style: TextStyle(
+                        color: Color(0xFFB96B48),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -213,17 +271,69 @@ class _HomeScreenState extends State<HomeScreen> {
       name: store.name,
       address: store.address,
       description: store.description,
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => TokoDetailScreen(
-            nama: store.name,
-            gambar: store.image,
-            alamat: store.address,
-            jamBuka: store.openingHours,
-            deskripsi: store.detailDescription,
-            nomorWhatsApp: store.whatsapp,
-            dependencies: widget.dependencies,
-          ),
+      onTap: () => _openStoreDetail(store),
+    );
+  }
+
+  HomeStoreHighlight? _findStore({String? name, int? id}) {
+    final stores = _viewModel.featuredStores;
+
+    if (id != null && id > 0) {
+      for (final store in stores) {
+        if (store.id == id) return store;
+      }
+    }
+
+    final normalizedName = name?.trim().toLowerCase();
+    if (normalizedName == null || normalizedName.isEmpty) return null;
+
+    for (final store in stores) {
+      if (store.name.trim().toLowerCase() == normalizedName) return store;
+    }
+
+    return null;
+  }
+
+  void _openStoreByName(String name, {int? storeId}) {
+    final store = _findStore(name: name, id: storeId);
+    if (store == null) {
+      _showStoreNotFoundMessage();
+      return;
+    }
+
+    _openStoreDetail(store);
+  }
+
+  void _openHampersStore(HampersItem hampers) {
+    for (final name in hampers.storeNames) {
+      final store = _findStore(name: name);
+      if (store != null) {
+        _openStoreDetail(store);
+        return;
+      }
+    }
+
+    _showStoreNotFoundMessage();
+  }
+
+  void _showStoreNotFoundMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Toko terkait belum tersedia.')),
+    );
+  }
+
+  void _openStoreDetail(HomeStoreHighlight store) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TokoDetailScreen(
+          storeId: store.id,
+          nama: store.name,
+          gambar: store.image,
+          alamat: store.address,
+          jamBuka: store.openingHours,
+          deskripsi: store.detailDescription,
+          nomorWhatsApp: store.whatsapp,
+          dependencies: widget.dependencies,
         ),
       ),
     );
@@ -348,107 +458,117 @@ class _HomeScreenState extends State<HomeScreen> {
               final item = results[index];
               return LayoutBuilder(
                 builder: (context, constraints) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x12000000),
-                          blurRadius: 12,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
+                  return GestureDetector(
+                    onTap: () => _openStoreByName(
+                      item.category == 'Toko' ? item.title : item.subtitle,
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: double.infinity,
-                          height: constraints.maxWidth * 0.8,
-                          child: Image(
-                            image:
-                                item.image.startsWith('http://') ||
-                                    item.image.startsWith('https://')
-                                ? NetworkImage(item.image)
-                                : AssetImage(item.image) as ImageProvider,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                color: const Color(0xFFF3EFEB),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.image_outlined,
-                                  size: 32,
-                                  color: Color(0xFFB8AEA6),
-                                ),
-                              );
-                            },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x12000000),
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
                           ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  item.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF211D1A),
+                        ],
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            height: constraints.maxWidth * 0.8,
+                            child: Image(
+                              image:
+                                  item.image.startsWith('http://') ||
+                                      item.image.startsWith('https://')
+                                  ? NetworkImage(item.image)
+                                  : AssetImage(item.image) as ImageProvider,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Container(
+                                  color: const Color(0xFFF3EFEB),
+                                  alignment: Alignment.center,
+                                  child: const Icon(
+                                    Icons.image_outlined,
+                                    size: 32,
+                                    color: Color(0xFFB8AEA6),
                                   ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  item.subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF9B9DA7),
+                                );
+                              },
+                            ),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                12,
+                                10,
+                                12,
+                                11,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      height: 1.2,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF211D1A),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFF4ED),
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Text(
-                                    item.category,
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    item.subtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 12,
-                                      color: Color(0xFF87421F),
+                                      color: Color(0xFF9B9DA7),
                                     ),
                                   ),
-                                ),
-                                const Spacer(),
-                                if (item.price case final price?)
-                                  Text(
-                                    price,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFF4B2D1E),
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 13,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFF4ED),
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Text(
+                                      item.category,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF87421F),
+                                      ),
                                     ),
                                   ),
-                              ],
+                                  const Spacer(),
+                                  if (item.price case final price?)
+                                    Text(
+                                      price,
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF4B2D1E),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -565,7 +685,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
+  Widget _buildSectionHeader(String title, {VoidCallback? onSeeAll}) {
     return Padding(
       padding: const EdgeInsets.only(right: 21),
       child: Row(
@@ -580,22 +700,23 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          TextButton(
-            onPressed: () {},
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: const Text(
-              'Lihat Semua ›',
-              style: TextStyle(
-                fontSize: 10,
-                color: AppTheme.primary,
-                fontWeight: FontWeight.w500,
+          if (onSeeAll != null)
+            TextButton(
+              onPressed: onSeeAll,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text(
+                'Lihat Semua ›',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.primary,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -7,6 +7,7 @@ import '../viewmodels/toko_detail_view_model.dart';
 import '../widgets/hampers_card.dart';
 
 class TokoDetailScreen extends StatefulWidget {
+  final int? storeId;
   final String nama;
   final String gambar;
   final String alamat;
@@ -17,6 +18,7 @@ class TokoDetailScreen extends StatefulWidget {
 
   const TokoDetailScreen({
     super.key,
+    this.storeId,
     required this.nama,
     required this.gambar,
     required this.alamat,
@@ -40,6 +42,7 @@ class _TokoDetailScreenState extends State<TokoDetailScreen> {
     final dependencies = widget.dependencies ?? AppDependencies.instance;
 
     _viewModel = TokoDetailViewModel(
+      storeId: widget.storeId,
       storeName: widget.nama,
       address: widget.alamat,
       phoneNumber: widget.nomorWhatsApp,

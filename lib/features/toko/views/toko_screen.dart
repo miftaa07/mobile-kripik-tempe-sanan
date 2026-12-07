@@ -268,6 +268,7 @@ class _TokoScreenState extends State<TokoScreen> {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => TokoDetailScreen(
+            storeId: toko.id,
             nama: toko.nama,
             gambar: toko.gambar,
             alamat: toko.alamat,

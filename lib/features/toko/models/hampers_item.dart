@@ -4,6 +4,7 @@ class HampersItem {
   final String store;
   final String description;
   final String price;
+  final List<String> storeNames;
 
   const HampersItem({
     required this.image,
@@ -11,5 +12,6 @@ class HampersItem {
     required this.store,
     required this.description,
     required this.price,
+    this.storeNames = const [],
   });
 }

@@ -81,6 +81,7 @@ class HampersRepository {
             ? description
             : 'Paket berisi $itemCount produk',
         price: _formatPrice(priceValue),
+        storeNames: storeNames.toList(),
       );
     }).toList();
   }
