@@ -101,8 +101,10 @@ class TokoDetailViewModel extends ChangeNotifier {
 
   Future<bool> contactStore() {
     final number = phoneNumber.replaceAll(RegExp(r'[^0-9]'), '');
+    if (number.isEmpty) return Future.value(false);
+
     final message = Uri.encodeComponent(
-      'Halo, saya ingin bertanya tentang produk $storeName.',
+      'Halo, saya tertarik untuk membeli produk dari toko $storeName. ',
     );
 
     return linkLauncher.open(Uri.parse('https://wa.me/$number?text=$message'));

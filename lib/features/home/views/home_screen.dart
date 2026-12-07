@@ -221,6 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
             alamat: store.address,
             jamBuka: store.openingHours,
             deskripsi: store.detailDescription,
+            nomorWhatsApp: store.whatsapp,
             dependencies: widget.dependencies,
           ),
         ),

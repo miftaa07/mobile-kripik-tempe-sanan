@@ -273,6 +273,7 @@ class _TokoScreenState extends State<TokoScreen> {
             alamat: toko.alamat,
             jamBuka: toko.jamBuka,
             deskripsi: toko.deskripsi ?? 'Informasi toko belum tersedia.',
+            nomorWhatsApp: toko.whatsapp ?? '',
             dependencies: widget.dependencies,
           ),
         ),

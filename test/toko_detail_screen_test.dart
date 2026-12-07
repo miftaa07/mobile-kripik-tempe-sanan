@@ -42,6 +42,7 @@ void main() {
           alamat: 'Jl. Sanan No. 12, Malang',
           jamBuka: '07.00 - 21.00 WIB',
           deskripsi: 'Toko keripik tempe khas Sanan.',
+          nomorWhatsApp: '+6281234567890',
           dependencies: dependencies,
         ),
       ),
@@ -52,6 +53,14 @@ void main() {
     expect(find.text('Detail Toko'), findsOneWidget);
     expect(find.text('Toko Sanan Jaya'), findsOneWidget);
     expect(find.text('Hubungi Toko via WhatsApp'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('+6281234567890'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('+6281234567890'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Katalog Produk & Harga'),

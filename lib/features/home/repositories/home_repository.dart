@@ -31,6 +31,7 @@ class HomeRepository {
         image: toko.gambar,
         address: toko.alamat,
         openingHours: toko.jamBuka,
+        whatsapp: toko.whatsapp ?? '',
         description: toko.deskripsi ?? 'Toko keripik tempe Kampung Sanan',
         detailDescription:
             toko.deskripsi ?? 'Toko keripik tempe khas Kampung Sanan.',

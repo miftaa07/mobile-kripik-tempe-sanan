@@ -22,7 +22,7 @@ class TokoDetailScreen extends StatefulWidget {
     required this.alamat,
     required this.jamBuka,
     required this.deskripsi,
-    this.nomorWhatsApp = '6281234567890',
+    this.nomorWhatsApp = '',
     this.dependencies,
   });
 
@@ -322,7 +322,9 @@ class _TokoDetailScreenState extends State<TokoDetailScreen> {
             _informationRow(
               icon: Icons.call_outlined,
               title: 'KONTAK LANGSUNG',
-              content: '+${widget.nomorWhatsApp}',
+              content: widget.nomorWhatsApp.isEmpty
+                  ? 'Nomor WhatsApp belum tersedia'
+                  : '+${widget.nomorWhatsApp.replaceAll(RegExp(r'[^0-9]'), '')}',
             ),
           ],
         ),
@@ -416,35 +418,53 @@ class _TokoDetailScreenState extends State<TokoDetailScreen> {
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(15),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Image.asset(
-                  'assets/images/kampung_sanan.jpg',
-                  width: double.infinity,
-                  height: 155,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => _imagePlaceholder(height: 155),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: 8,
+            child: SizedBox(
+              width: double.infinity,
+              height: 175,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Positioned.fill(
+                    child: CustomPaint(painter: _StoreMapPainter()),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.primary,
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: Text(
-                    widget.nama,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF542D1C),
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 8,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.storefront_outlined,
+                          size: 17,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          widget.nama,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -745,4 +765,169 @@ class _InfoBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StoreMapPainter extends CustomPainter {
+  const _StoreMapPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Offset point(double x, double y) => Offset(size.width * x, size.height * y);
+
+    canvas.drawColor(const Color(0xFFE9E9E3), BlendMode.src);
+
+    final parkPaint = Paint()..color = const Color(0xFFC9E2CD);
+    final blocksPaint = Paint()..color = const Color(0xFFF3F0E9);
+    final roadEdgePaint = Paint()
+      ..color = const Color(0xFFD4D1C9)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final roadPaint = Paint()
+      ..color = const Color(0xFFFFFEFA)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final park = Path()
+      ..moveTo(size.width * .68, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height * .54)
+      ..quadraticBezierTo(
+        size.width * .82,
+        size.height * .48,
+        size.width * .72,
+        size.height * .33,
+      )
+      ..close();
+    canvas.drawPath(park, parkPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          size.width * .05,
+          size.height * .69,
+          size.width * .23,
+          size.height * .24,
+        ),
+        const Radius.circular(12),
+      ),
+      parkPaint,
+    );
+
+    for (final rect in [
+      Rect.fromLTWH(
+        size.width * .04,
+        size.height * .12,
+        size.width * .17,
+        size.height * .16,
+      ),
+      Rect.fromLTWH(
+        size.width * .29,
+        size.height * .08,
+        size.width * .15,
+        size.height * .19,
+      ),
+      Rect.fromLTWH(
+        size.width * .51,
+        size.height * .11,
+        size.width * .12,
+        size.height * .15,
+      ),
+      Rect.fromLTWH(
+        size.width * .31,
+        size.height * .69,
+        size.width * .16,
+        size.height * .18,
+      ),
+      Rect.fromLTWH(
+        size.width * .53,
+        size.height * .74,
+        size.width * .14,
+        size.height * .16,
+      ),
+      Rect.fromLTWH(
+        size.width * .79,
+        size.height * .64,
+        size.width * .15,
+        size.height * .2,
+      ),
+    ]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(5)),
+        blocksPaint,
+      );
+    }
+
+    void drawRoad(Path path, double width) {
+      canvas
+        ..drawPath(path, roadEdgePaint..strokeWidth = width + 3)
+        ..drawPath(path, roadPaint..strokeWidth = width);
+    }
+
+    final mainRoad = Path()
+      ..moveTo(point(.44, -.05).dx, point(.44, -.05).dy)
+      ..cubicTo(
+        point(.38, .25).dx,
+        point(.38, .25).dy,
+        point(.45, .72).dx,
+        point(.45, .72).dy,
+        point(.52, 1.05).dx,
+        point(.52, 1.05).dy,
+      );
+    drawRoad(mainRoad, 7);
+
+    final sideRoadOne = Path()
+      ..moveTo(point(-.05, .48).dx, point(-.05, .48).dy)
+      ..cubicTo(
+        point(.3, .42).dx,
+        point(.3, .42).dy,
+        point(.7, .54).dx,
+        point(.7, .54).dy,
+        point(1.05, .44).dx,
+        point(1.05, .44).dy,
+      );
+    drawRoad(sideRoadOne, 8);
+
+    final sideRoadTwo = Path()
+      ..moveTo(point(.1, -.08).dx, point(.1, -.08).dy)
+      ..cubicTo(
+        point(.18, .34).dx,
+        point(.18, .34).dy,
+        point(.28, .62).dx,
+        point(.28, .62).dy,
+        point(.18, 1.08).dx,
+        point(.18, 1.08).dy,
+      );
+    drawRoad(sideRoadTwo, 4);
+
+    for (final fraction in [.18, .34, .68, .84]) {
+      final road = Path()
+        ..moveTo(point(0, fraction).dx, point(0, fraction).dy)
+        ..lineTo(point(1, fraction + .03).dx, point(1, fraction + .03).dy);
+      drawRoad(road, 2.5);
+    }
+
+    void drawLabel(String text, double x, double y, double fontSize) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: TextStyle(
+            color: const Color(0xFF65736B),
+            fontSize: fontSize,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: size.width * .42);
+      painter.paint(canvas, point(x, y));
+    }
+
+    drawLabel('BLIMBING', .07, .35, 9);
+    drawLabel('KAMPUNG SANAN', .68, .75, 8);
+    drawLabel('Jl. Sanan', .34, .9, 8);
+    drawLabel('MALANG', .77, .12, 9);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StoreMapPainter oldDelegate) => false;
 }
