@@ -48,6 +48,7 @@ class _TokoDetailScreenState extends State<TokoDetailScreen> {
       phoneNumber: widget.nomorWhatsApp,
       productRepository: dependencies.productRepository,
       tokoRepository: dependencies.tokoRepository,
+      hampersRepository: dependencies.hampersRepository,
       linkLauncher: dependencies.externalLinkLauncher,
     )..addListener(_onViewModelChanged);
 
@@ -643,7 +644,7 @@ class _TokoDetailScreenState extends State<TokoDetailScreen> {
 
   Widget _buildHampersList() {
     return SizedBox(
-      height: 250,
+      height: 260,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(19, 8, 19, 0),
         scrollDirection: Axis.horizontal,

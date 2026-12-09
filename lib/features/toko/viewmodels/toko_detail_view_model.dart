@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/utils/external_link_launcher.dart';
 import '../models/hampers_item.dart';
 import '../models/product.dart';
+import '../repositories/hampers_repository.dart';
 import '../repositories/product_repository.dart';
 import '../repositories/toko_repository.dart';
 
@@ -14,6 +15,7 @@ class TokoDetailViewModel extends ChangeNotifier {
 
   final ProductRepository productRepository;
   final TokoRepository tokoRepository;
+  final HampersRepository? hampersRepository;
   final ExternalLinkLauncher linkLauncher;
 
   TokoDetailViewModel({
@@ -23,11 +25,13 @@ class TokoDetailViewModel extends ChangeNotifier {
     required this.phoneNumber,
     required this.productRepository,
     required this.tokoRepository,
+    this.hampersRepository,
     required this.linkLauncher,
   });
 
   String _activeCategory = 'Semua';
   List<Product> _allProducts = [];
+  List<HampersItem> _allHampers = [];
   bool _isLoading = false;
   bool _disposed = false;
   String? _errorMessage;
@@ -57,7 +61,33 @@ class TokoDetailViewModel extends ChangeNotifier {
         .toList();
   }
 
-  List<HampersItem> get hampers => tokoRepository.getHampers(storeName);
+  List<HampersItem> get hampers {
+    final normalizedStoreName = _normalizeName(storeName);
+    if (normalizedStoreName.isEmpty) return const [];
+
+    return _allHampers.where((hampers) {
+      final candidateNames = [
+        if (hampers.storeNames.isNotEmpty) ...hampers.storeNames,
+        hampers.store,
+      ];
+
+      return candidateNames.any((candidate) {
+        final normalizedCandidate = _normalizeName(candidate);
+        if (normalizedCandidate.isEmpty) return false;
+
+        return normalizedCandidate == normalizedStoreName ||
+            normalizedCandidate.contains(normalizedStoreName) ||
+            normalizedStoreName.contains(normalizedCandidate);
+      });
+    }).toList();
+  }
+
+  String _normalizeName(String name) {
+    return name
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '')
+        .trim();
+  }
 
   Future<void> loadProducts() async {
     if (_disposed) return;
@@ -82,11 +112,20 @@ class TokoDetailViewModel extends ChangeNotifier {
     } catch (e) {
       if (_disposed) return;
       _errorMessage = e.toString();
-    } finally {
-      if (!_disposed) {
-        _isLoading = false;
-        notifyListeners();
+    }
+
+    if (hampersRepository != null) {
+      try {
+        _allHampers = await hampersRepository!.getHampers();
+      } catch (_) {
+        if (_disposed) return;
+        _allHampers = [];
       }
+    }
+
+    if (!_disposed) {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

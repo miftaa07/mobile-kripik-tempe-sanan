@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../core/network/api_exception.dart';
-import '../models/hampers_item.dart';
 import '../models/toko.dart';
 
 class TokoRepository {
@@ -62,33 +61,5 @@ class TokoRepository {
     }
 
     return tokos;
-  }
-
-  List<HampersItem> getHampers(String storeName) {
-    if (storeName == 'Toko Sanan Jaya') {
-      return const [
-        HampersItem(
-          image: 'assets/images/hampers_sanan.jpg',
-          name: 'Hampers Spesial Sanan',
-          store: 'Toko Sanan Jaya',
-          description: 'Isi 4 varian keripik tempe',
-          price: 'Rp 50.000',
-        ),
-      ];
-    }
-
-    if (storeName == 'Toko Bu Susi') {
-      return const [
-        HampersItem(
-          image: 'assets/images/hampers_keluarga.jpg',
-          name: 'Hampers Keluarga',
-          store: 'Toko Bu Susi',
-          description: 'Isi 5 varian keripik tempe',
-          price: 'Rp 75.000',
-        ),
-      ];
-    }
-
-    return const [];
   }
 }

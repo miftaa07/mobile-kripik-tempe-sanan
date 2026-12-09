@@ -16,6 +16,7 @@ class AppDependencies {
     required this.homeRepository,
     required this.knowledgeRepository,
     required this.locationRepository,
+    this.hampersRepository,
   });
 
   static final AppDependencies instance = _createDefault();
@@ -26,6 +27,7 @@ class AppDependencies {
   final HomeRepository homeRepository;
   final KnowledgeRepository knowledgeRepository;
   final LocationRepository locationRepository;
+  final HampersRepository? hampersRepository;
 
   static AppDependencies _createDefault() {
     final linkLauncher = ExternalLinkLauncher();
@@ -47,6 +49,7 @@ class AppDependencies {
       homeRepository: homeRepository,
       knowledgeRepository: const KnowledgeRepository(),
       locationRepository: const LocationRepository(),
+      hampersRepository: hampersRepository,
     );
   }
 }
