@@ -4,6 +4,7 @@ class ApiException implements Exception {
   final String message;
 
   factory ApiException.forStatusCode(int statusCode) {
+    // Samarkan detail backend dengan pesan error yang aman.
     switch (statusCode) {
       case 400:
         return const ApiException(

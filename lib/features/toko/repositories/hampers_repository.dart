@@ -13,6 +13,8 @@ class HampersRepository {
   HampersRepository({http.Client? client}) : _client = client ?? http.Client();
 
   Future<List<HampersItem>> getHampers() async {
+    // Batasi waktu request agar aplikasi tidak menunggu tanpa batas.
+    // Endpoint HTTPS diwarisi dari ProductRepository.
     final url = Uri.parse(
       '${ProductRepository.baseUrl}/api/hampers?status=Aktif',
     );
@@ -29,6 +31,7 @@ class HampersRepository {
       );
     }
 
+    // Terima hanya status sukses dan ubah error menjadi pesan aman.
     if (response.statusCode != 200) {
       throw ApiException.forStatusCode(response.statusCode);
     }
@@ -41,12 +44,14 @@ class HampersRepository {
       throw const ApiException('Data Hampers tidak dapat dibaca.');
     }
 
+    // Validasi bentuk JSON dan tanda sukses dari backend.
     if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
       throw const ApiException('Data Hampers tidak dapat dimuat.');
     }
 
     final data = decoded['data'];
 
+    // Pastikan data hampers berbentuk daftar.
     if (data is! List) {
       throw const ApiException('Data Hampers tidak valid.');
     }

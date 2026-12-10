@@ -30,10 +30,12 @@ class ChatbotViewModel extends ChangeNotifier {
   }
 
   Future<void> sendMessage(String message) async {
+    // Normalisasi input dan cegah request ganda saat chatbot sedang memproses.
     final text = message.trim();
 
     if (text.isEmpty || _isLoading) return;
 
+    // Tolak input berlebih sebelum request dikirim ke backend.
     if (text.length > ChatbotService.maxInputCharacters) {
       _messages.add(
         ChatMessage(
@@ -50,16 +52,19 @@ class ChatbotViewModel extends ChangeNotifier {
       ChatMessage(message: text, isUser: true, timestamp: DateTime.now()),
     );
 
+    // Gunakan loading sebagai pengunci agar satu proses berjalan sekaligus.
     _isLoading = true;
     notifyListeners();
 
     try {
+      // Service memvalidasi response sebelum jawaban dipakai.
       final reply = await _chatbotService.sendMessage(text);
 
       _messages.add(
         ChatMessage(message: reply, isUser: false, timestamp: DateTime.now()),
       );
     } on ApiException catch (error) {
+      // Tampilkan pesan error aman tanpa membocorkan detail backend.
       _messages.add(
         ChatMessage(
           message: error.message,
@@ -68,6 +73,7 @@ class ChatbotViewModel extends ChangeNotifier {
         ),
       );
     } finally {
+      // Buka kembali pengiriman setelah proses selesai.
       _isLoading = false;
       notifyListeners();
     }

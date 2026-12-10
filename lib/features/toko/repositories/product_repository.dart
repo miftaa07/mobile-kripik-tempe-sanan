@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../models/product.dart';
 
 class ProductRepository {
+  // Gunakan HTTPS untuk melindungi komunikasi dengan backend.
   static const String baseUrl =
       'https://pbl-kampung-sanan-tempe-be-production.up.railway.app';
 
@@ -15,6 +16,7 @@ class ProductRepository {
   ProductRepository({http.Client? client}) : _client = client ?? http.Client();
 
   Future<List<Product>> getProducts() async {
+    // Batasi waktu request agar aplikasi tidak menunggu tanpa batas.
     final url = Uri.parse('$baseUrl/api/products');
 
     final http.Response response;
@@ -30,6 +32,7 @@ class ProductRepository {
       );
     }
 
+    // Terima hanya status sukses dan ubah error menjadi pesan aman.
     if (response.statusCode != 200) {
       throw ApiException.forStatusCode(response.statusCode);
     }
@@ -41,11 +44,13 @@ class ProductRepository {
       throw const ApiException('Data katalog tidak dapat dibaca.');
     }
 
+    // Validasi bentuk JSON dan tanda sukses dari backend.
     if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
       throw const ApiException('Data katalog tidak dapat dimuat.');
     }
 
     final data = decoded['data'];
+    // Pastikan data produk berbentuk daftar.
     if (data is! List) {
       throw const ApiException('Data katalog tidak valid.');
     }

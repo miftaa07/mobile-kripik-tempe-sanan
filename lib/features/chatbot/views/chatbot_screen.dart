@@ -41,6 +41,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   }
 
   void _sendMessage([String? customMessage]) {
+    // Jangan kirim pesan kosong atau saat chatbot masih memproses.
     final message = (customMessage ?? _controller.text).trim();
 
     if (message.isEmpty || _viewModel.isLoading) return;
@@ -254,6 +255,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
+                    // Nonaktifkan tombol kirim saat request sedang berjalan.
                     onPressed: _viewModel.isLoading ? null : _sendMessage,
                     icon: const Icon(
                       Icons.send_rounded,

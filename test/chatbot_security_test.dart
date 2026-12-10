@@ -9,6 +9,7 @@ import 'package:kampung_keripik_tempe/features/chatbot/services/chatbot_service.
 import 'package:kampung_keripik_tempe/features/chatbot/viewmodels/chatbot_view_model.dart';
 
 void main() {
+  // Bukti: input kosong/terlalu panjang ditolak sebelum request dibuat.
   test(
     'empty and overlong messages are rejected before making a request',
     () async {
@@ -33,6 +34,7 @@ void main() {
     },
   );
 
+  // Bukti: ViewModel menolak input berlebih tanpa membuat request.
   test('view model reports overlong input without sending it', () async {
     var requestCount = 0;
     final client = MockClient((_) async {
@@ -55,6 +57,7 @@ void main() {
     client.close();
   });
 
+  // Bukti: input dipangkas dan response reply harus berupa String.
   test(
     'chatbot sends trimmed text and accepts a bounded string reply',
     () async {
@@ -70,6 +73,7 @@ void main() {
     },
   );
 
+  // Bukti: error API tidak menampilkan response body backend.
   test('API errors do not expose response bodies', () async {
     for (final statusCode in [400, 401, 403, 429, 500]) {
       final client = MockClient((_) async {
@@ -89,6 +93,7 @@ void main() {
     }
   });
 
+  // Bukti: JSON rusak, tipe salah, dan reply terlalu panjang ditolak.
   test('malformed, non-string, and oversized replies are rejected', () async {
     final responses = [
       http.Response('not-json', 200),

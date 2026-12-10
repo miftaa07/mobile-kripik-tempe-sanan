@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../models/toko.dart';
 
 class TokoRepository {
+  // Gunakan HTTPS untuk melindungi komunikasi dengan backend.
   static const String baseUrl =
       'https://pbl-kampung-sanan-tempe-be-production.up.railway.app';
 
@@ -15,6 +16,7 @@ class TokoRepository {
   TokoRepository({http.Client? client}) : _client = client ?? http.Client();
 
   Future<List<Toko>> getTokos() async {
+    // Batasi waktu request agar aplikasi tidak menunggu tanpa batas.
     final url = Uri.parse('$baseUrl/api/stores');
 
     final http.Response response;
@@ -28,6 +30,7 @@ class TokoRepository {
       );
     }
 
+    // Terima hanya status sukses dan ubah error menjadi pesan aman.
     if (response.statusCode != 200) {
       throw ApiException.forStatusCode(response.statusCode);
     }
@@ -39,11 +42,13 @@ class TokoRepository {
       throw const ApiException('Data toko tidak dapat dibaca.');
     }
 
+    // Validasi bentuk JSON dan tanda sukses dari backend.
     if (decoded is! Map<String, dynamic> || decoded['success'] != true) {
       throw const ApiException('Data toko tidak dapat dimuat.');
     }
 
     final data = decoded['data'];
+    // Pastikan data toko berbentuk daftar.
     if (data is! List) {
       throw const ApiException('Data toko tidak valid.');
     }
